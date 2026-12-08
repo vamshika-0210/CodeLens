@@ -1,0 +1,158 @@
+{
+  "commit_sha": "672971d66a2ef9f85151e53283113f33d642dabd",
+  "scope": "src/itsdangerous",
+  "questions": [
+    {
+      "id": "itsdangerous-01",
+      "split": "test",
+      "question": "Where is bytes_to_int defined?",
+      "expected_answer": "encoding.py line 53.",
+      "answerable": true,
+      "evidence": [
+        {
+          "file_path": "src/itsdangerous/encoding.py",
+          "start_line": 53,
+          "end_line": 53,
+          "text": "def bytes_to_int(bytestr: bytes) -> int:"
+        }
+      ],
+      "abstention_reason": null
+    },
+    {
+      "id": "itsdangerous-02",
+      "split": "test",
+      "question": "How does base64_decode handle missing padding, and what exception does it raise when decoding throws ValueError?",
+      "expected_answer": "Adds equals signs to make the length a multiple of four; raises BadData chained from the ValueError.",
+      "answerable": true,
+      "evidence": [
+        {
+          "file_path": "src/itsdangerous/encoding.py",
+          "start_line": 32,
+          "end_line": 38,
+          "text": "    string = want_bytes(string, encoding=\"ascii\", errors=\"ignore\")\n    string += b\"=\" * (-len(string) % 4)\n\n    try:\n        return base64.urlsafe_b64decode(string)\n    except (TypeError, ValueError) as e:\n        raise BadData(\"Invalid base64-encoded data\") from e"
+        }
+      ],
+      "abstention_reason": null
+    },
+    {
+      "id": "itsdangerous-03",
+      "split": "test",
+      "question": "How do int_to_bytes and bytes_to_int handle leading zero bytes?",
+      "expected_answer": "Encoding strips leading null bytes; decoding left pads to eight bytes with null bytes before unpacking.",
+      "answerable": true,
+      "evidence": [
+        {
+          "file_path": "src/itsdangerous/encoding.py",
+          "start_line": 49,
+          "end_line": 54,
+          "text": "def int_to_bytes(num: int) -> bytes:\n    return _int_to_bytes(num).lstrip(b\"\\x00\")\n\n\ndef bytes_to_int(bytestr: bytes) -> int:\n    return _bytes_to_int(bytestr.rjust(8, b\"\\x00\"))[0]"
+        }
+      ],
+      "abstention_reason": null
+    },
+    {
+      "id": "itsdangerous-04",
+      "split": "test",
+      "question": "What timezone does TimestampSigner.timestamp_to_datetime use?",
+      "expected_answer": "Returns a timezone-aware datetime in UTC.",
+      "answerable": true,
+      "evidence": [
+        {
+          "file_path": "src/itsdangerous/timed.py",
+          "start_line": 43,
+          "end_line": 43,
+          "text": "        return datetime.fromtimestamp(ts, tz=timezone.utc)"
+        }
+      ],
+      "abstention_reason": null
+    },
+    {
+      "id": "itsdangerous-05",
+      "split": "test",
+      "question": "With max_age supplied, which two age conditions cause TimestampSigner.unsign to raise SignatureExpired?",
+      "expected_answer": "Age strictly greater than max_age or age strictly less than zero.",
+      "answerable": true,
+      "evidence": [
+        {
+          "file_path": "src/itsdangerous/timed.py",
+          "start_line": 138,
+          "end_line": 153,
+          "text": "        if max_age is not None:\n            age = self.get_timestamp() - ts_int\n\n            if age > max_age:\n                raise SignatureExpired(\n                    f\"Signature age {age} > {max_age} seconds\",\n                    payload=value,\n                    date_signed=self.timestamp_to_datetime(ts_int),\n                )\n\n            if age < 0:\n                raise SignatureExpired(\n                    f\"Signature age {age} < 0 seconds\",\n                    payload=value,\n                    date_signed=self.timestamp_to_datetime(ts_int),\n                )"
+        }
+      ],
+      "abstention_reason": null
+    },
+    {
+      "id": "itsdangerous-06",
+      "split": "test",
+      "question": "When does URLSafeSerializerMixin.dump_payload choose compressed data and how is it marked?",
+      "expected_answer": "Uses compression when compressed length is less than original length minus one; prepends a period to the base64-encoded compressed data.",
+      "answerable": true,
+      "evidence": [
+        {
+          "file_path": "src/itsdangerous/url_safe.py",
+          "start_line": 55,
+          "end_line": 69,
+          "text": "    def dump_payload(self, obj: t.Any) -> bytes:\n        json = super().dump_payload(obj)\n        is_compressed = False\n        compressed = zlib.compress(json)\n\n        if len(compressed) < (len(json) - 1):\n            json = compressed\n            is_compressed = True\n\n        base64d = base64_encode(json)\n\n        if is_compressed:\n            base64d = b\".\" + base64d\n\n        return base64d"
+        }
+      ],
+      "abstention_reason": null
+    },
+    {
+      "id": "itsdangerous-07",
+      "split": "test",
+      "question": "How does URLSafeSerializerMixin.load_payload interpret a leading period and in what order does it decode and decompress?",
+      "expected_answer": "Strips the period and marks the payload compressed; base64 decodes, then decompresses if marked before delegating to parent load_payload.",
+      "answerable": true,
+      "evidence": [
+        {
+          "file_path": "src/itsdangerous/url_safe.py",
+          "start_line": 30,
+          "end_line": 53,
+          "text": "        decompress = False\n\n        if payload.startswith(b\".\"):\n            payload = payload[1:]\n            decompress = True\n\n        try:\n            json = base64_decode(payload)\n        except Exception as e:\n            raise BadPayload(\n                \"Could not base64 decode the payload because of an exception\",\n                original_error=e,\n            ) from e\n\n        if decompress:\n            try:\n                json = zlib.decompress(json)\n            except Exception as e:\n                raise BadPayload(\n                    \"Could not zlib decompress the payload before decoding the payload\",\n                    original_error=e,\n                ) from e\n\n        return super().load_payload(json, *args, **kwargs)"
+        }
+      ],
+      "abstention_reason": null
+    },
+    {
+      "id": "itsdangerous-08",
+      "split": "test",
+      "question": "What does Serializer.load do with an open file, and what does Serializer.loads do if a signer succeeds or all fail with BadSignature?",
+      "expected_answer": "Reads the file and calls loads; returns the decoded payload on success and raises the last BadSignature if all fail.",
+      "answerable": true,
+      "evidence": [
+        {
+          "file_path": "src/itsdangerous/serializer.py",
+          "start_line": 334,
+          "end_line": 343,
+          "text": "        s = want_bytes(s)\n        last_exception = None\n\n        for signer in self.iter_unsigners(salt):\n            try:\n                return self.load_payload(signer.unsign(s))\n            except BadSignature as err:\n                last_exception = err\n\n        raise t.cast(BadSignature, last_exception)"
+        },
+        {
+          "file_path": "src/itsdangerous/serializer.py",
+          "start_line": 345,
+          "end_line": 347,
+          "text": "    def load(self, f: t.IO[t.Any], salt: str | bytes | None = None) -> t.Any:\n        \"\"\"Like :meth:`loads` but loads from a file.\"\"\"\n        return self.loads(f.read(), salt)"
+        }
+      ],
+      "abstention_reason": null
+    },
+    {
+      "id": "itsdangerous-09",
+      "split": "test",
+      "question": "What was my production app\u2019s peak number of calls to base64_decode last Tuesday?",
+      "expected_answer": "Not found in this repository.",
+      "answerable": false,
+      "evidence": [],
+      "abstention_reason": "Requires private runtime data absent from the pinned source."
+    },
+    {
+      "id": "itsdangerous-10",
+      "split": "test",
+      "question": "What timestamp did TimestampSigner read during the last request on my server?",
+      "expected_answer": "Not found in this repository.",
+      "answerable": false,
+      "evidence": [],
+      "abstention_reason": "Requires private runtime data absent from the pinned source."
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "commit_sha": "672971d66a2ef9f85151e53283113f33d642dabd",
+  "scope": "src/itsdangerous",
+  "questions": [
+    {
+      "id": "id-001",
+      "split": "test",
+      "category": "identifier",
+      "question": "Where is base64_encode defined?",
+      "expected_answer": "In encoding.py at line 20.",
+      "answerable": true,
+      "evidence": [
+        {
+          "file_path": "src/itsdangerous/encoding.py",
+          "start_line": 20,
+          "end_line": 20,
+          "text": "def base64_encode(string: str | bytes) -> bytes:"
+        }
+      ],
+      "abstention_reason": null
+    },
+    {
+      "id": "id-002",
+      "split": "test",
+      "category": "conceptual",
+      "question": "How does want_bytes handle a string versus an existing bytes value?",
+      "expected_answer": "It encodes strings using the requested encoding and error handling, and returns bytes unchanged.",
+      "answerable": true,
+      "evidence": [
+        {
+          "file_path": "src/itsdangerous/encoding.py",
+          "start_line": 11,
+          "end_line": 17,
+          "text": "def want_bytes(\n    s: str | bytes, encoding: str = \"utf-8\", errors: str = \"strict\"\n) -> bytes:\n    if isinstance(s, str):\n        s = s.encode(encoding, errors)\n\n    return s"
+        }
+      ],
+      "abstention_reason": null
+    },
+    {
+      "id": "id-003",
+      "split": "test",
+      "category": "multi_symbol",
+      "question": "When Serializer.dumps creates signed output, how does it prepare the payload and choose the output type?",
+      "expected_answer": "It serializes to bytes, signs the payload, and decodes signed output as UTF-8 for a text serializer. Otherwise it returns bytes.",
+      "answerable": true,
+      "evidence": [
+        {
+          "file_path": "src/itsdangerous/serializer.py",
+          "start_line": 271,
+          "end_line": 276,
+          "text": "    def dump_payload(self, obj: t.Any) -> bytes:\n        \"\"\"Dumps the encoded object. The return value is always bytes.\n        If the internal serializer returns text, the value will be\n        encoded as UTF-8.\n        \"\"\"\n        return want_bytes(self.serializer.dumps(obj, **self.serializer_kwargs))"
+        },
+        {
+          "file_path": "src/itsdangerous/serializer.py",
+          "start_line": 309,
+          "end_line": 320,
+          "text": "    def dumps(self, obj: t.Any, salt: str | bytes | None = None) -> _TSerialized:\n        \"\"\"Returns a signed string serialized with the internal\n        serializer. The return value can be either a byte or unicode\n        string depending on the format of the internal serializer.\n        \"\"\"\n        payload = want_bytes(self.dump_payload(obj))\n        rv = self.make_signer(salt).sign(payload)\n\n        if self.is_text_serializer:\n            return rv.decode(\"utf-8\")  # type: ignore[return-value]\n\n        return rv  # type: ignore[return-value]"
+        }
+      ],
+      "abstention_reason": null
+    },
+    {
+      "id": "id-004",
+      "split": "test",
+      "category": "unanswerable",
+      "question": "How many times did my production app call Serializer.dumps yesterday?",
+      "expected_answer": "Not found in this repository.",
+      "answerable": false,
+      "evidence": [],
+      "abstention_reason": "Production call counts require runtime telemetry."
+    }
+  ]
+}
