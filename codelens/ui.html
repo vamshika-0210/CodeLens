@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CodeLens</title>
+<style>
+:root{color-scheme:dark;background:#11151c;color:#e5ebf4;font:15px system-ui,sans-serif}
+*{box-sizing:border-box} body{margin:0} header{display:flex;gap:18px;align-items:center;padding:16px 24px;border-bottom:1px solid #303847}
+h1{font-size:20px;margin:0} small{color:#a9b5c8} select,input,button{font:inherit;color:inherit;background:#1c2634;border:1px solid #415069;border-radius:7px;padding:8px}
+button{cursor:pointer} button:hover{background:#2d405a} button:disabled{opacity:.65;cursor:wait}
+main{display:grid;grid-template-columns:minmax(180px,1fr) minmax(320px,2.15fr) minmax(320px,2.5fr);height:calc(100vh - 68px)}
+section,nav{min-width:0;overflow:auto;padding:18px;border-right:1px solid #303847} h2{font-size:14px;margin:0 0 14px}
+details{padding-left:10px} summary{cursor:pointer;padding:4px 0;color:#c1ccde}
+.file{display:block;text-align:left;border:0;background:none;padding:5px 8px;max-width:100%;overflow-wrap:anywhere}
+form{display:flex;gap:8px;margin-bottom:16px} input{min-width:0;flex:1} #ask{background:#285a95}
+article{line-height:1.55;margin-bottom:14px} .citation{font:12px ui-monospace,monospace;margin:4px 4px 0 0;padding:5px}
+pre{margin:0;font:13px/1.6 ui-monospace,Consolas,monospace;width:max-content;min-width:100%} .line{display:block;min-height:1.6em}
+.number{display:inline-block;width:6ch;text-align:right;margin-right:2ch;color:#8f9db3;user-select:none}
+.hit{background:#2f4561} #filename{overflow-wrap:anywhere} #status{color:#c1ccde}
+@media(max-width:950px){main{height:auto;grid-template-columns:1fr 2fr} #source-pane{grid-column:1/-1;max-height:55vh}}
+@media(max-width:560px){main{display:block} nav{max-height:26vh} header{flex-wrap:wrap}}
+</style>
+<header><h1>CodeLens</h1><label>Repository <select id="repo"></select></label><small id="commit"></small>
+  <form id="add-repo"><input id="repo-url" type="url" aria-label="GitHub repository URL" placeholder="https://github.com/owner/repo" required><button id="add">Add repository</button></form>
+  <small id="index-status" role="status"></small>
+</header>
+<main>
+  <nav aria-label="Repository files"><h2>Repository files</h2><div id="files"></div></nav>
+  <section aria-label="Questions and answers">
+    <h2>Ask the repository</h2>
+    <form id="ask-form"><input id="question" aria-label="Question" placeholder="How does this code work?" maxlength="1500" required><button id="ask">Ask</button></form>
+    <p id="status" role="status"></p><div id="answer"></div>
+  </section>
+  <section id="source-pane" aria-label="Source">
+    <h2 id="filename">Source</h2><pre id="code">Select a file or a citation.</pre>
+  </section>
+</main>
+<script>
+const get = id => document.getElementById(id);
+const repo = get("repo");
+let sourceRequest = 0;
+async function api(path, options) {
+  const response = await fetch(path, options);
+  const body = await response.json();
+  if (!response.ok) throw new Error(body.error || "Request failed.");
+  return body;
+}
+function endpoint(path, values = {}) {
+  return path + "?" + new URLSearchParams({repo: repo.value, ...values});
+}
+async function openSource(path, start, end) {
+  const request = ++sourceRequest;
+  const sourceRepo = repo.value;
+  try {
+    const source = await api(endpoint("/source", {path}));
+    if (request !== sourceRequest || repo.value !== sourceRepo) return;
+    get("filename").textContent = source.path;
+    const lines = document.createDocumentFragment();
+    let firstHit;
+    source.text.split("\n").forEach((text, index) => {
+      const line = document.createElement("span");
+      line.className = "line";
+      const number = index + 1;
+      if (number >= start && number <= end) {
+        line.classList.add("hit");
+        firstHit ||= line;
+      }
+      const label = document.createElement("span");
+      label.className = "number";
+      label.textContent = number;
+      line.append(label, text);
+      lines.append(line);
+    });
+    get("code").replaceChildren(lines);
+    get("source-pane").scrollTop = 0;
+    firstHit?.scrollIntoView({block: "center"});
+  } catch (error) {
+    if (request === sourceRequest) get("code").textContent = error.message;
+  }
+}
+async function loadRepo() {
+  const selected = repo.value;
+  ++sourceRequest;
+  get("files").replaceChildren();
+  get("answer").replaceChildren();
+  get("status").textContent = "";
+  get("commit").textContent = "";
+  get("filename").textContent = "Source";
+  get("code").textContent = "Select a file or a citation.";
+  const {commit, files} = await api(endpoint("/files"));
+  if (repo.value !== selected) return;
+  get("commit").textContent = commit.slice(0, 12);
+  const folders = new Map([["", get("files")]]);
+  for (const path of files) {
+    const parts = path.split("/");
+    const name = parts.pop();
+    let key = "", parent = get("files");
+    for (const part of parts) {
+      key += "/" + part;
+      if (!folders.has(key)) {
+        const folder = document.createElement("details");
+        const summary = document.createElement("summary");
+        summary.textContent = part;
+        folder.append(summary);
+        parent.append(folder);
+        folders.set(key, folder);
+      }
+      parent = folders.get(key);
+    }
+    const button = document.createElement("button");
+    button.className = "file";
+    button.textContent = name;
+    button.onclick = () => openSource(path);
+    parent.append(button);
+  }
+}
+get("ask-form").onsubmit = async event => {
+  event.preventDefault();
+  const question = get("question").value.trim();
+  if (!question) return;
+  repo.disabled = get("ask").disabled = true;
+  get("answer").replaceChildren();
+  get("status").textContent = "Retrieving evidence and generating an answer…";
+  try {
+    const result = await api("/ask", {
+      method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({repo: repo.value, question}),
+    });
+    get("status").textContent = result.claims.length ? "" : result.text;
+    for (const claim of result.claims) {
+      const article = document.createElement("article");
+      article.append(claim.text, document.createElement("br"));
+      for (const citation of claim.citations) {
+        const button = document.createElement("button");
+        button.className = "citation";
+        button.textContent = citation.path + ":" + citation.start_line +
+          (citation.end_line === citation.start_line ? "" : "-" + citation.end_line);
+        button.onclick = () => openSource(citation.path, citation.start_line, citation.end_line);
+        article.append(button);
+      }
+      get("answer").append(article);
+    }
+  } catch (error) {
+    get("status").textContent = error.message;
+  } finally {
+    repo.disabled = get("ask").disabled = false;
+  }
+};
+repo.onchange = () => loadRepo().catch(error => { get("status").textContent = error.message; });
+async function refreshRepos() {
+  const entries = await api("/repos");
+  const selected = repo.value;
+  repo.replaceChildren();
+  entries.filter(entry => entry.state === "ready").forEach(entry => repo.add(new Option(entry.name, entry.name)));
+  if ([...repo.options].some(option => option.value === selected)) repo.value = selected;
+  return entries;
+}
+get("add-repo").onsubmit = async event => {
+  event.preventDefault();
+  get("add").disabled = true;
+  const status = get("index-status");
+  try {
+    status.textContent = "Submitting repository…";
+    const {name} = await api("/repos", {
+      method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({url: get("repo-url").value}),
+    });
+    for (;;) {
+      const entry = (await refreshRepos()).find(item => item.name === name);
+      if (!entry) throw new Error("Indexing status is unavailable.");
+      if (entry.state === "error") throw new Error(entry.error);
+      if (entry.state === "ready") {
+        status.textContent = name + " is ready.";
+        if (!repo.disabled) {
+          repo.value = name;
+          await loadRepo();
+        }
+        break;
+      }
+      status.textContent = (entry.state === "cloning" ? "Cloning " : "Indexing Python files in ") + name + "…";
+      await new Promise(resolve => setTimeout(resolve, 2000));
+    }
+  } catch (error) {
+    status.textContent = error.message;
+  } finally {
+    get("add").disabled = false;
+  }
+};
+refreshRepos().then(() => {
+  if (!repo.value) return;
+  return loadRepo();
+}).catch(error => { get("status").textContent = error.message; });
+</script>
+</html>

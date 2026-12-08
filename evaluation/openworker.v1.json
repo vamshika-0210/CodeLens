@@ -1,0 +1,531 @@
+{
+  "version": 1,
+  "repository_url": "https://github.com/andrewyng/openworker",
+  "commit_sha": "83dc779b6e6f36316b4886a7ba460b687d5ae183",
+  "scope": "coworker",
+  "questions": [
+    {
+      "id": "ow-001",
+      "split": "dev",
+      "category": "identifier",
+      "question": "Where is is_safe_session_id defined?",
+      "answerable": true,
+      "expected_answer": "coworker/conversations.py:33 defines is_safe_session_id.",
+      "evidence": [
+        {
+          "file_path": "coworker/conversations.py",
+          "start_line": 33,
+          "end_line": 34,
+          "text": "def is_safe_session_id(sid: str) -> bool:\n    return bool(isinstance(sid, str) and _SAFE_SESSION_ID.match(sid))"
+        }
+      ],
+      "abstention_reason": null
+    },
+    {
+      "id": "ow-002",
+      "split": "dev",
+      "category": "identifier",
+      "question": "Where is ConversationStore._read_jsonl implemented?",
+      "answerable": true,
+      "expected_answer": "ConversationStore._read_jsonl is in coworker/conversations.py at line 143.",
+      "evidence": [
+        {
+          "file_path": "coworker/conversations.py",
+          "start_line": 143,
+          "end_line": 146,
+          "text": "    def _read_jsonl(self, sid: str) -> Optional[list[dict]]:\n        path = self._file(sid)\n        if not path.exists():\n            return None"
+        }
+      ],
+      "abstention_reason": null
+    },
+    {
+      "id": "ow-003",
+      "split": "dev",
+      "category": "identifier",
+      "question": "Where is ConversationStore._rewrite implemented?",
+      "answerable": true,
+      "expected_answer": "ConversationStore._rewrite is in coworker/conversations.py at line 284.",
+      "evidence": [
+        {
+          "file_path": "coworker/conversations.py",
+          "start_line": 284,
+          "end_line": 284,
+          "text": "    def _rewrite(self, sid: str, messages: list[dict]) -> None:"
+        }
+      ],
+      "abstention_reason": null
+    },
+    {
+      "id": "ow-004",
+      "split": "dev",
+      "category": "identifier",
+      "question": "Where is build_user_content defined?",
+      "answerable": true,
+      "expected_answer": "build_user_content is in coworker/attachments.py at lines 35-37.",
+      "evidence": [
+        {
+          "file_path": "coworker/attachments.py",
+          "start_line": 35,
+          "end_line": 37,
+          "text": "def build_user_content(\n    text: Optional[str], attachments: Optional[list[dict]] = None\n) -> Any:"
+        }
+      ],
+      "abstention_reason": null
+    },
+    {
+      "id": "ow-005",
+      "split": "dev",
+      "category": "identifier",
+      "question": "Where is reviewer_text defined?",
+      "answerable": true,
+      "expected_answer": "reviewer_text is in coworker/attachments.py at line 85.",
+      "evidence": [
+        {
+          "file_path": "coworker/attachments.py",
+          "start_line": 85,
+          "end_line": 85,
+          "text": "def reviewer_text(content: Any) -> str:"
+        }
+      ],
+      "abstention_reason": null
+    },
+    {
+      "id": "ow-006",
+      "split": "dev",
+      "category": "identifier",
+      "question": "Where is Agent.build_tools defined?",
+      "answerable": true,
+      "expected_answer": "Agent.build_tools is in coworker/agents/base.py at line 64.",
+      "evidence": [
+        {
+          "file_path": "coworker/agents/base.py",
+          "start_line": 64,
+          "end_line": 65,
+          "text": "    def build_tools(self, context: AgentContext) -> list:\n        return list(self.tool_factory(context)) if self.tool_factory else []"
+        }
+      ],
+      "abstention_reason": null
+    },
+    {
+      "id": "ow-007",
+      "split": "test",
+      "category": "identifier",
+      "question": "Where is title_from defined?",
+      "answerable": true,
+      "expected_answer": "title_from is in coworker/conversations.py at line 65.",
+      "evidence": [
+        {
+          "file_path": "coworker/conversations.py",
+          "start_line": 65,
+          "end_line": 66,
+          "text": "def title_from(messages: list[dict]) -> str:\n    from .attachments import content_to_text"
+        }
+      ],
+      "abstention_reason": null
+    },
+    {
+      "id": "ow-008",
+      "split": "test",
+      "category": "identifier",
+      "question": "Where is ConversationStore.rename implemented?",
+      "answerable": true,
+      "expected_answer": "ConversationStore.rename is in coworker/conversations.py at line 622.",
+      "evidence": [
+        {
+          "file_path": "coworker/conversations.py",
+          "start_line": 622,
+          "end_line": 625,
+          "text": "    def rename(self, session_id: str, title: str) -> bool:\n        clean = \" \".join((title or \"\").split())[:120]\n        if not clean:\n            return False"
+        }
+      ],
+      "abstention_reason": null
+    },
+    {
+      "id": "ow-009",
+      "split": "test",
+      "category": "identifier",
+      "question": "Where is ConversationStore.delete implemented?",
+      "answerable": true,
+      "expected_answer": "ConversationStore.delete is in coworker/conversations.py at line 610.",
+      "evidence": [
+        {
+          "file_path": "coworker/conversations.py",
+          "start_line": 610,
+          "end_line": 614,
+          "text": "    def delete(self, session_id: str) -> bool:\n        with self._lock:\n            cur = self._conn.execute(\n                \"DELETE FROM sessions WHERE session_id = ?\", (session_id,)\n            )"
+        }
+      ],
+      "abstention_reason": null
+    },
+    {
+      "id": "ow-010",
+      "split": "test",
+      "category": "identifier",
+      "question": "Where is content_to_text defined?",
+      "answerable": true,
+      "expected_answer": "content_to_text is in coworker/attachments.py at line 123.",
+      "evidence": [
+        {
+          "file_path": "coworker/attachments.py",
+          "start_line": 123,
+          "end_line": 123,
+          "text": "def content_to_text(content: Any, *, image_placeholder: str = \"[image]\") -> str:"
+        }
+      ],
+      "abstention_reason": null
+    },
+    {
+      "id": "ow-011",
+      "split": "dev",
+      "category": "conceptual",
+      "question": "When reading a conversation log, does a malformed JSON line discard the whole history?",
+      "answerable": true,
+      "expected_answer": "No. Blank lines are skipped and each JSONDecodeError is caught; successfully parsed messages are returned.",
+      "evidence": [
+        {
+          "file_path": "coworker/conversations.py",
+          "start_line": 153,
+          "end_line": 161,
+          "text": "        messages: list[dict] = []\n        for line in path.read_text(encoding=\"utf-8\").splitlines():\n            if not line.strip():\n                continue\n            try:\n                messages.append(json.loads(line))\n            except json.JSONDecodeError:\n                continue\n        return messages"
+        }
+      ],
+      "abstention_reason": null
+    },
+    {
+      "id": "ow-012",
+      "split": "dev",
+      "category": "conceptual",
+      "question": "How does a conversation-log rewrite avoid truncating the original file before the new contents are written?",
+      "answerable": true,
+      "expected_answer": "It writes the messages to a .tmp sibling and then replaces the original path with that file.",
+      "evidence": [
+        {
+          "file_path": "coworker/conversations.py",
+          "start_line": 289,
+          "end_line": 294,
+          "text": "        path = self._file(sid)\n        tmp = path.with_suffix(\".tmp\")\n        with open(tmp, \"w\", encoding=\"utf-8\") as f:\n            for m in messages:\n                f.write(json.dumps(m) + \"\\n\")\n        tmp.replace(path)"
+        }
+      ],
+      "abstention_reason": null
+    },
+    {
+      "id": "ow-013",
+      "split": "dev",
+      "category": "conceptual",
+      "question": "What does message construction return if no attachments are supplied?",
+      "answerable": true,
+      "expected_answer": "It strips the text (using an empty string for a falsey value) and returns that string.",
+      "evidence": [
+        {
+          "file_path": "coworker/attachments.py",
+          "start_line": 44,
+          "end_line": 47,
+          "text": "    text = (text or \"\").strip()\n    attachments = attachments or []\n    if not attachments:\n        return text"
+        }
+      ],
+      "abstention_reason": null
+    },
+    {
+      "id": "ow-014",
+      "split": "dev",
+      "category": "conceptual",
+      "question": "What happens to message construction when every supplied attachment is rejected or empty?",
+      "answerable": true,
+      "expected_answer": "If no attachment was added, it returns the normalized plain text instead of a parts list.",
+      "evidence": [
+        {
+          "file_path": "coworker/attachments.py",
+          "start_line": 44,
+          "end_line": 45,
+          "text": "    text = (text or \"\").strip()\n    attachments = attachments or []"
+        },
+        {
+          "file_path": "coworker/attachments.py",
+          "start_line": 80,
+          "end_line": 82,
+          "text": "    if added == 0:\n        return text  # every attachment was invalid/empty → just the text (possibly \"\")\n    return parts"
+        }
+      ],
+      "abstention_reason": null
+    },
+    {
+      "id": "ow-015",
+      "split": "dev",
+      "category": "conceptual",
+      "question": "How are attached text-file contents hidden from the approval reviewer's view of a multipart message?",
+      "answerable": true,
+      "expected_answer": "Text parts beginning with the attachment prefix become a filename marker. Ordinary typed text is retained; the attachment body is omitted from that view.",
+      "evidence": [
+        {
+          "file_path": "coworker/attachments.py",
+          "start_line": 108,
+          "end_line": 114,
+          "text": "        if ptype == \"text\":\n            text = str(part.get(\"text\", \"\")).strip()\n            if text.startswith(ATTACHED_TEXT_PREFIX):\n                name = text[len(ATTACHED_TEXT_PREFIX) :].split(\"]\", 1)[0]\n                out.append(f\"[user attached: {name or 'a file'}]\")\n            elif text:\n                out.append(text)"
+        }
+      ],
+      "abstention_reason": null
+    },
+    {
+      "id": "ow-016",
+      "split": "dev",
+      "category": "conceptual",
+      "question": "What does an agent return when asked to build tools without a tool factory?",
+      "answerable": true,
+      "expected_answer": "Agent.build_tools returns an empty list when tool_factory is falsey; otherwise it calls the factory and converts its result to a list.",
+      "evidence": [
+        {
+          "file_path": "coworker/agents/base.py",
+          "start_line": 64,
+          "end_line": 65,
+          "text": "    def build_tools(self, context: AgentContext) -> list:\n        return list(self.tool_factory(context)) if self.tool_factory else []"
+        }
+      ],
+      "abstention_reason": null
+    },
+    {
+      "id": "ow-017",
+      "split": "test",
+      "category": "conceptual",
+      "question": "How is a manually entered conversation title cleaned, and what happens if it becomes empty?",
+      "answerable": true,
+      "expected_answer": "Whitespace is collapsed, the result is capped at 120 characters, and an empty result returns False before updating the database.",
+      "evidence": [
+        {
+          "file_path": "coworker/conversations.py",
+          "start_line": 623,
+          "end_line": 625,
+          "text": "        clean = \" \".join((title or \"\").split())[:120]\n        if not clean:\n            return False"
+        }
+      ],
+      "abstention_reason": null
+    },
+    {
+      "id": "ow-018",
+      "split": "test",
+      "category": "conceptual",
+      "question": "What is the display priority between manually renamed, automatically generated, and original conversation titles?",
+      "answerable": true,
+      "expected_answer": "A renamed row uses title. Otherwise auto_title wins when truthy, falling back to title.",
+      "evidence": [
+        {
+          "file_path": "coworker/conversations.py",
+          "start_line": 60,
+          "end_line": 62,
+          "text": "    if row[\"renamed\"]:\n        return row[\"title\"]\n    return row[\"auto_title\"] or row[\"title\"]"
+        }
+      ],
+      "abstention_reason": null
+    },
+    {
+      "id": "ow-019",
+      "split": "test",
+      "category": "conceptual",
+      "question": "What resources does deleting a conversation remove, and what does the return value indicate?",
+      "answerable": true,
+      "expected_answer": "It deletes the database row, removes the persisted-message cache entry, and unlinks the log if it exists. The boolean reports whether a database row was deleted.",
+      "evidence": [
+        {
+          "file_path": "coworker/conversations.py",
+          "start_line": 610,
+          "end_line": 620,
+          "text": "    def delete(self, session_id: str) -> bool:\n        with self._lock:\n            cur = self._conn.execute(\n                \"DELETE FROM sessions WHERE session_id = ?\", (session_id,)\n            )\n            self._conn.commit()\n            self._persisted.pop(session_id, None)\n        path = self._file(session_id)\n        if path.exists():\n            path.unlink()\n        return cur.rowcount > 0"
+        }
+      ],
+      "abstention_reason": null
+    },
+    {
+      "id": "ow-020",
+      "split": "test",
+      "category": "conceptual",
+      "question": "When flattening message parts to text with image_placeholder set to an empty string, what happens to images and PDFs?",
+      "answerable": true,
+      "expected_answer": "Both image and file placeholder branches are skipped; text parts are joined and stripped.",
+      "evidence": [
+        {
+          "file_path": "coworker/attachments.py",
+          "start_line": 134,
+          "end_line": 140,
+          "text": "            if part.get(\"type\") == \"text\":\n                out.append(str(part.get(\"text\", \"\")))\n            elif part.get(\"type\") == \"image_url\" and image_placeholder:\n                out.append(image_placeholder)\n            elif part.get(\"type\") == \"file\" and image_placeholder:\n                out.append(\"[pdf]\")\n        return \" \".join(out).strip()"
+        }
+      ],
+      "abstention_reason": null
+    },
+    {
+      "id": "ow-021",
+      "split": "dev",
+      "category": "multi_symbol",
+      "question": "How are conversation-file paths protected against a session id containing ../?",
+      "answerable": true,
+      "expected_answer": "The identifier must be a string matching 1-128 ASCII letters, digits, underscores or hyphens. _file rejects unsafe ids and separately checks that the resolved path's parent is the conversation directory.",
+      "evidence": [
+        {
+          "file_path": "coworker/conversations.py",
+          "start_line": 30,
+          "end_line": 34,
+          "text": "_SAFE_SESSION_ID = re.compile(r\"\\A[A-Za-z0-9_-]{1,128}\\Z\")\n\n\ndef is_safe_session_id(sid: str) -> bool:\n    return bool(isinstance(sid, str) and _SAFE_SESSION_ID.match(sid))"
+        },
+        {
+          "file_path": "coworker/conversations.py",
+          "start_line": 136,
+          "end_line": 141,
+          "text": "        if not is_safe_session_id(sid):\n            raise ValueError(f\"unsafe session id: {sid!r}\")\n        path = (self.conv_dir / f\"{sid}.jsonl\").resolve()\n        if path.parent != self.conv_dir.resolve():\n            raise ValueError(f\"unsafe session id: {sid!r}\")\n        return path"
+        }
+      ],
+      "abstention_reason": null
+    },
+    {
+      "id": "ow-022",
+      "split": "dev",
+      "category": "multi_symbol",
+      "question": "What must an image attachment satisfy to be included, including the size limit?",
+      "answerable": true,
+      "expected_answer": "Its URL must be a string starting with data:image/ and containing ;base64,. The URL length must be at most 12,000,000 characters.",
+      "evidence": [
+        {
+          "file_path": "coworker/attachments.py",
+          "start_line": 18,
+          "end_line": 18,
+          "text": "MAX_IMAGE_CHARS = 12_000_000  # data-URL length cap (~8–9 MB decoded); keeps a turn sane"
+        },
+        {
+          "file_path": "coworker/attachments.py",
+          "start_line": 27,
+          "end_line": 28,
+          "text": "def _is_data_image(url: Any) -> bool:\n    return isinstance(url, str) and url.startswith(\"data:image/\") and \";base64,\" in url"
+        },
+        {
+          "file_path": "coworker/attachments.py",
+          "start_line": 58,
+          "end_line": 62,
+          "text": "        if kind == \"image\":\n            url = a.get(\"data_url\") or \"\"\n            if _is_data_image(url) and len(url) <= MAX_IMAGE_CHARS:\n                parts.append({\"type\": \"image_url\", \"image_url\": {\"url\": url}})\n                added += 1"
+        }
+      ],
+      "abstention_reason": null
+    },
+    {
+      "id": "ow-023",
+      "split": "dev",
+      "category": "multi_symbol",
+      "question": "Why does the Chat agent's base build_tools call return no tools?",
+      "answerable": true,
+      "expected_answer": "chat_agent constructs an Agent with tool_factory=None, and Agent.build_tools returns [] without a factory. This concerns base tools, not all tools that other runtime layers might add.",
+      "evidence": [
+        {
+          "file_path": "coworker/agents/chat.py",
+          "start_line": 15,
+          "end_line": 21,
+          "text": "def chat_agent() -> Agent:\n    return Agent(\n        name=\"chat\",\n        title=\"Chat\",\n        system_prompt=CHAT_INSTRUCTIONS,\n        tool_factory=None,\n    )"
+        },
+        {
+          "file_path": "coworker/agents/base.py",
+          "start_line": 64,
+          "end_line": 65,
+          "text": "    def build_tools(self, context: AgentContext) -> list:\n        return list(self.tool_factory(context)) if self.tool_factory else []"
+        }
+      ],
+      "abstention_reason": null
+    },
+    {
+      "id": "ow-024",
+      "split": "test",
+      "category": "multi_symbol",
+      "question": "How is a fallback conversation title derived from a user message containing text and image parts?",
+      "answerable": true,
+      "expected_answer": "title_from flattens user content with image_placeholder='', skips empty text, and takes the first line capped at 60 characters from the first nonempty user message. content_to_text keeps text and omits image/file placeholders when that argument is empty. If none qualifies, the title is New session.",
+      "evidence": [
+        {
+          "file_path": "coworker/conversations.py",
+          "start_line": 65,
+          "end_line": 73,
+          "text": "def title_from(messages: list[dict]) -> str:\n    from .attachments import content_to_text\n\n    for m in messages:\n        if m.get(\"role\") == \"user\":\n            text = content_to_text(m.get(\"content\"), image_placeholder=\"\").strip()\n            if text:\n                return text.splitlines()[0][:60]\n    return \"New session\""
+        },
+        {
+          "file_path": "coworker/attachments.py",
+          "start_line": 127,
+          "end_line": 141,
+          "text": "    if isinstance(content, str):\n        return content\n    if isinstance(content, list):\n        out = []\n        for part in content:\n            if not isinstance(part, dict):\n                continue\n            if part.get(\"type\") == \"text\":\n                out.append(str(part.get(\"text\", \"\")))\n            elif part.get(\"type\") == \"image_url\" and image_placeholder:\n                out.append(image_placeholder)\n            elif part.get(\"type\") == \"file\" and image_placeholder:\n                out.append(\"[pdf]\")\n        return \" \".join(out).strip()\n    return \"\""
+        }
+      ],
+      "abstention_reason": null
+    },
+    {
+      "id": "ow-025",
+      "split": "test",
+      "category": "multi_symbol",
+      "question": "How does the title code keep a later automatic title update from overriding a manual rename?",
+      "answerable": true,
+      "expected_answer": "rename marks renamed=1; set_auto_title updates only rows with renamed=0; _display_title chooses title for renamed rows.",
+      "evidence": [
+        {
+          "file_path": "coworker/conversations.py",
+          "start_line": 629,
+          "end_line": 632,
+          "text": "            cur = self._conn.execute(\n                \"UPDATE sessions SET title = ?, renamed = 1, updated_at = CURRENT_TIMESTAMP WHERE session_id = ?\",\n                (clean, session_id),\n            )"
+        },
+        {
+          "file_path": "coworker/conversations.py",
+          "start_line": 644,
+          "end_line": 647,
+          "text": "            cur = self._conn.execute(\n                \"UPDATE sessions SET auto_title = ? WHERE session_id = ? AND renamed = 0\",\n                (clean, session_id),\n            )"
+        },
+        {
+          "file_path": "coworker/conversations.py",
+          "start_line": 60,
+          "end_line": 62,
+          "text": "    if row[\"renamed\"]:\n        return row[\"title\"]\n    return row[\"auto_title\"] or row[\"title\"]"
+        }
+      ],
+      "abstention_reason": null
+    },
+    {
+      "id": "ow-026",
+      "split": "dev",
+      "category": "unanswerable",
+      "question": "How many saved conversations are currently on my laptop?",
+      "answerable": false,
+      "expected_answer": "Not found in this repository.",
+      "evidence": [],
+      "abstention_reason": "The snapshot contains storage logic, not the user's live database or a count of its rows."
+    },
+    {
+      "id": "ow-027",
+      "split": "dev",
+      "category": "unanswerable",
+      "question": "What exact text is in my most recently uploaded attachment?",
+      "answerable": false,
+      "expected_answer": "Not found in this repository.",
+      "evidence": [],
+      "abstention_reason": "Runtime user attachment contents are not established by this source snapshot."
+    },
+    {
+      "id": "ow-028",
+      "split": "dev",
+      "category": "unanswerable",
+      "question": "What is the current balance of my model-provider account?",
+      "answerable": false,
+      "expected_answer": "Not found in this repository.",
+      "evidence": [],
+      "abstention_reason": "Source code cannot establish the current state of the user's external billing account."
+    },
+    {
+      "id": "ow-029",
+      "split": "test",
+      "category": "unanswerable",
+      "question": "What title did I give my latest conversation yesterday?",
+      "answerable": false,
+      "expected_answer": "Not found in this repository.",
+      "evidence": [],
+      "abstention_reason": "The code describes title handling but does not contain the user's live conversation records."
+    },
+    {
+      "id": "ow-030",
+      "split": "test",
+      "category": "unanswerable",
+      "question": "What was the measured p95 latency of conversation saving on my laptop this morning?",
+      "answerable": false,
+      "expected_answer": "Not found in this repository.",
+      "evidence": [],
+      "abstention_reason": "This requires machine-specific measurements from that time; the source snapshot supplies no such observations."
+    }
+  ]
+}

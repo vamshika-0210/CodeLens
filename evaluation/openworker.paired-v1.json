@@ -1,0 +1,158 @@
+{
+  "commit_sha": "83dc779b6e6f36316b4886a7ba460b687d5ae183",
+  "scope": "coworker",
+  "questions": [
+    {
+      "id": "openworker-01",
+      "split": "test",
+      "question": "Where is ConversationStore.set_spawn defined?",
+      "expected_answer": "conversations.py line 482.",
+      "answerable": true,
+      "evidence": [
+        {
+          "file_path": "coworker/conversations.py",
+          "start_line": 482,
+          "end_line": 482,
+          "text": "    def set_spawn(self, session_id: str, spawn: dict) -> None:"
+        }
+      ],
+      "abstention_reason": null
+    },
+    {
+      "id": "openworker-02",
+      "split": "test",
+      "question": "What does _load_roots return for absent input, malformed JSON, and a valid JSON object?",
+      "expected_answer": "An empty list in all three cases.",
+      "answerable": true,
+      "evidence": [
+        {
+          "file_path": "coworker/conversations.py",
+          "start_line": 37,
+          "end_line": 44,
+          "text": "def _load_roots(raw: Optional[str]) -> list[dict]:\n    if not raw:\n        return []\n    try:\n        value = json.loads(raw)\n    except json.JSONDecodeError:\n        return []\n    return value if isinstance(value, list) else []"
+        }
+      ],
+      "abstention_reason": null
+    },
+    {
+      "id": "openworker-03",
+      "split": "test",
+      "question": "What does _load_grants return for a valid JSON list versus a valid JSON object?",
+      "expected_answer": "Empty dict for a list, parsed dict for an object.",
+      "answerable": true,
+      "evidence": [
+        {
+          "file_path": "coworker/conversations.py",
+          "start_line": 47,
+          "end_line": 54,
+          "text": "def _load_grants(raw: Optional[str]) -> dict:\n    if not raw:\n        return {}\n    try:\n        value = json.loads(raw)\n    except json.JSONDecodeError:\n        return {}\n    return value if isinstance(value, dict) else {}"
+        }
+      ],
+      "abstention_reason": null
+    },
+    {
+      "id": "openworker-04",
+      "split": "test",
+      "question": "How does ConversationStore._count handle a missing log and blank lines?",
+      "expected_answer": "Returns zero for a missing file; counts only nonblank lines otherwise.",
+      "answerable": true,
+      "evidence": [
+        {
+          "file_path": "coworker/conversations.py",
+          "start_line": 271,
+          "end_line": 277,
+          "text": "    def _count(self, sid: str) -> int:\n        path = self._file(sid)\n        if not path.exists():\n            return 0\n        return sum(\n            1 for line in path.read_text(encoding=\"utf-8\").splitlines() if line.strip()\n        )"
+        }
+      ],
+      "abstention_reason": null
+    },
+    {
+      "id": "openworker-05",
+      "split": "test",
+      "question": "How does ConversationStore._append open and write a conversation log?",
+      "expected_answer": "UTF-8 append mode; writes each JSON-serialized message followed by a newline.",
+      "answerable": true,
+      "evidence": [
+        {
+          "file_path": "coworker/conversations.py",
+          "start_line": 279,
+          "end_line": 282,
+          "text": "    def _append(self, sid: str, messages: list[dict]) -> None:\n        with open(self._file(sid), \"a\", encoding=\"utf-8\") as f:\n            for m in messages:\n                f.write(json.dumps(m) + \"\\n\")"
+        }
+      ],
+      "abstention_reason": null
+    },
+    {
+      "id": "openworker-06",
+      "split": "test",
+      "question": "What does title_state return for a missing session and for a matching row?",
+      "expected_answer": "None when missing; otherwise a dictionary with boolean renamed and the stored auto_title.",
+      "answerable": true,
+      "evidence": [
+        {
+          "file_path": "coworker/conversations.py",
+          "start_line": 670,
+          "end_line": 677,
+          "text": "        with self._lock:\n            row = self._conn.execute(\n                \"SELECT renamed, auto_title FROM sessions WHERE session_id = ?\",\n                (session_id,),\n            ).fetchone()\n        if row is None:\n            return None\n        return {\"renamed\": bool(row[\"renamed\"]), \"auto_title\": row[\"auto_title\"]}"
+        }
+      ],
+      "abstention_reason": null
+    },
+    {
+      "id": "openworker-07",
+      "split": "test",
+      "question": "At the store level, how is a workspace moved up in the recent list, and how is the list limited?",
+      "expected_answer": "touch_workspace inserts or updates last_used to the current timestamp; recent_workspaces sorts last_used descending and applies the requested limit.",
+      "answerable": true,
+      "evidence": [
+        {
+          "file_path": "coworker/conversations.py",
+          "start_line": 568,
+          "end_line": 575,
+          "text": "    def touch_workspace(self, path: str) -> None:\n        with self._lock:\n            self._conn.execute(\n                \"INSERT INTO workspaces (path, last_used) VALUES (?, CURRENT_TIMESTAMP) \"\n                \"ON CONFLICT(path) DO UPDATE SET last_used = CURRENT_TIMESTAMP\",\n                (path,),\n            )\n            self._conn.commit()"
+        },
+        {
+          "file_path": "coworker/conversations.py",
+          "start_line": 577,
+          "end_line": 582,
+          "text": "    def recent_workspaces(self, limit: int = 20) -> list[str]:\n        with self._lock:\n            rows = self._conn.execute(\n                \"SELECT path FROM workspaces ORDER BY last_used DESC LIMIT ?\", (limit,)\n            ).fetchall()\n        return [r[\"path\"] for r in rows]"
+        }
+      ],
+      "abstention_reason": null
+    },
+    {
+      "id": "openworker-08",
+      "split": "test",
+      "question": "What happens if set_flags receives neither flag, and does a flag update write updated_at?",
+      "expected_answer": "Returns False with neither flag; SQL updates only passed flags, without updating updated_at.",
+      "answerable": true,
+      "evidence": [
+        {
+          "file_path": "coworker/conversations.py",
+          "start_line": 686,
+          "end_line": 702,
+          "text": "        \"\"\"Update pin/archive flags without touching updated_at (so pinning doesn't reorder).\"\"\"\n        sets, params = [], []\n        if pinned is not None:\n            sets.append(\"pinned = ?\")\n            params.append(1 if pinned else 0)\n        if archived is not None:\n            sets.append(\"archived = ?\")\n            params.append(1 if archived else 0)\n        if not sets:\n            return False\n        with self._lock:\n            cur = self._conn.execute(\n                f\"UPDATE sessions SET {', '.join(sets)} WHERE session_id = ?\",\n                (*params, session_id),\n            )\n            self._conn.commit()\n        return cur.rowcount > 0"
+        }
+      ],
+      "abstention_reason": null
+    },
+    {
+      "id": "openworker-09",
+      "split": "test",
+      "question": "How many times did my local OpenWorker app update a workspace yesterday?",
+      "expected_answer": "Not found in this repository.",
+      "answerable": false,
+      "evidence": [],
+      "abstention_reason": "Requires private runtime data absent from the pinned source."
+    },
+    {
+      "id": "openworker-10",
+      "split": "test",
+      "question": "Which session ID did I most recently pin on my laptop?",
+      "expected_answer": "Not found in this repository.",
+      "answerable": false,
+      "evidence": [],
+      "abstention_reason": "Requires private runtime data absent from the pinned source."
+    }
+  ]
+}
