@@ -2,43 +2,62 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CodeLens</title>
+<meta name="theme-color" content="#101312">
+<title>CodeLens — Repository workspace</title>
 <style>
-:root{color-scheme:dark;background:#11151c;color:#e5ebf4;font:15px system-ui,sans-serif}
-*{box-sizing:border-box} body{margin:0} header{display:flex;gap:18px;align-items:center;padding:16px 24px;border-bottom:1px solid #303847}
-h1{font-size:20px;margin:0} small{color:#a9b5c8} select,input,button{font:inherit;color:inherit;background:#1c2634;border:1px solid #415069;border-radius:7px;padding:8px}
-button{cursor:pointer} button:hover{background:#2d405a} button:disabled{opacity:.65;cursor:wait}
-main{display:grid;grid-template-columns:minmax(180px,1fr) minmax(320px,2.15fr) minmax(320px,2.5fr);height:calc(100vh - 68px)}
-section,nav{min-width:0;overflow:auto;padding:18px;border-right:1px solid #303847} h2{font-size:14px;margin:0 0 14px}
-details{padding-left:10px} summary{cursor:pointer;padding:4px 0;color:#c1ccde}
-.file{display:block;text-align:left;border:0;background:none;padding:5px 8px;max-width:100%;overflow-wrap:anywhere}
-form{display:flex;gap:8px;margin-bottom:16px} input{min-width:0;flex:1} #ask{background:#285a95}
-article{line-height:1.55;margin-bottom:14px} .citation{font:12px ui-monospace,monospace;margin:4px 4px 0 0;padding:5px}
-pre{margin:0;font:13px/1.6 ui-monospace,Consolas,monospace;width:max-content;min-width:100%} .line{display:block;min-height:1.6em}
-.number{display:inline-block;width:6ch;text-align:right;margin-right:2ch;color:#8f9db3;user-select:none}
-.hit{background:#2f4561} #filename{overflow-wrap:anywhere} #status{color:#c1ccde}
-@media(max-width:950px){main{height:auto;grid-template-columns:1fr 2fr} #source-pane{grid-column:1/-1;max-height:55vh}}
-@media(max-width:560px){main{display:block} nav{max-height:26vh} header{flex-wrap:wrap}}
+:root{color-scheme:dark;--bg:#101312;--panel:#151918;--edge:#303a35;--text:#edf2e9;--muted:#a3b0a7;--accent:#d8fc9d;--mono:"Cascadia Code",Consolas,monospace;font:15px "Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--text)}
+*{box-sizing:border-box}body{margin:0}button,input,select{font:inherit;color:inherit}button,select{cursor:pointer}button:disabled{cursor:wait;opacity:.65}button,input,select{outline-offset:3px} :focus-visible{outline:2px solid var(--accent)}
+header{min-height:76px;display:flex;align-items:center;gap:24px;padding:14px 25px;border-bottom:1px solid var(--edge);background:#111614}
+.brand{display:flex;align-items:center;gap:11px;white-space:nowrap}.mark{position:relative;display:grid;place-items:center;width:34px;height:34px;border:1px solid #82a66c;border-radius:50%;color:var(--accent);font:19px Georgia}.mark:after{content:"";position:absolute;width:11px;height:1px;background:var(--accent);transform:rotate(-45deg);right:-3px;top:3px}
+h1{font-size:21px;letter-spacing:-.055em;margin:0}h2,p{margin:0}small{color:var(--muted)}.workspace-picker{display:flex;align-items:center;gap:8px;margin-right:auto}.workspace-picker label{font-size:12px;color:var(--muted)}
+input,select,button{border:1px solid var(--edge);border-radius:8px;background:#1a211d;padding:9px 11px}button{transition:background .18s, border-color .18s,color .18s}button:hover{background:#29372e;border-color:#56705d}input::placeholder{color:#8b9a91}input{min-width:0}#repo{max-width:220px}#commit{font:11px var(--mono);white-space:nowrap}#add-repo{display:flex;gap:8px}#repo-url{width:clamp(150px,21vw,300px)}#index-status{max-width:170px;font-size:11px;overflow-wrap:anywhere}
+main{display:grid;grid-template-columns:minmax(190px,.86fr) minmax(330px,1.75fr) minmax(340px,2fr);height:calc(100dvh - 76px);min-height:440px}
+nav,section{min-width:0;min-height:0;border-right:1px solid var(--edge);display:flex;flex-direction:column}.rail{background:#131815}.panel-head{min-height:59px;padding:0 19px;display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid var(--edge)}.panel-head h2{font-size:12px;letter-spacing:.09em;text-transform:uppercase}.panel-head small{font:11px var(--mono)}
+#file-filter{margin:13px 13px 8px;width:calc(100% - 26px);font-size:13px}#files{overflow:auto;padding:0 10px 20px}details{padding-left:10px}summary{cursor:pointer;padding:6px 2px;color:#b8c7bd;font-size:13px}.file{display:block;width:100%;text-align:left;border:1px solid transparent;background:none;padding:5px 8px;overflow-wrap:anywhere;font:12px var(--mono)}.file[aria-current=true]{color:var(--accent);border-color:#465d3d;background:#223024}
+.answer-pane{background:var(--panel)}.answer-scroll{flex:1;overflow:auto;padding:clamp(18px,3vw,39px)}.intro{position:relative;isolation:isolate;padding:20px 0 28px}.intro:before{content:"";position:absolute;z-index:-1;inset:-30px -20px 0;background:radial-gradient(ellipse at 84% 24%,#30412b80,transparent 65%);pointer-events:none}.eyebrow{font:11px var(--mono);color:var(--accent);letter-spacing:.15em;text-transform:uppercase}.intro h2{font:clamp(35px,4vw,63px)/.98 Georgia,serif;letter-spacing:-.055em;max-width:410px;margin:14px 0}.intro p{line-height:1.55;color:var(--muted);max-width:34ch}.suggestions{display:flex;flex-wrap:wrap;gap:8px;margin-top:19px}.suggestions button{font-size:12px;background:#19221a}.composer{padding:14px 18px;border-top:1px solid var(--edge);background:#151b17}#ask-form{display:flex;gap:8px}#question{flex:1}#ask{color:#182114;background:var(--accent);border-color:var(--accent);font-weight:700}#ask:hover{background:#ecffcd}#status{color:var(--muted);line-height:1.55}#status:empty{display:none}#status.busy:before{content:"";display:inline-block;width:9px;height:9px;background:var(--accent);border-radius:50%;margin-right:8px;animation:pulse 1.25s ease-in-out infinite}
+article{line-height:1.65;margin:0 0 12px;padding:16px;border:1px solid var(--edge);border-radius:12px;background:#19201c;animation:enter .32s ease-out both}.citation{font:11px var(--mono);margin:9px 5px 0 0;padding:6px 7px;color:var(--accent);text-align:left;overflow-wrap:anywhere;max-width:100%}
+#source-pane{background:#0e1310;border:0}#source-scroll{flex:1;overflow:auto;padding:15px 0}#filename{overflow-wrap:anywhere}pre{margin:0;font:13px/1.7 var(--mono);width:max-content;min-width:100%;tab-size:4}.line{display:block;min-height:1.7em;padding-right:20px}.number{display:inline-block;width:6ch;text-align:right;margin-right:2ch;color:#98a69e;user-select:none}.hit{background:#263820;box-shadow:inset 3px 0 var(--accent);animation:highlight .6s ease-out}.source-empty{padding:16px 20px;color:var(--muted)}[hidden]{display:none!important}
+@keyframes enter{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}@keyframes highlight{from{background:#455d37}to{background:#263820}}@keyframes pulse{50%{opacity:.45;transform:scale(.65)}}
+@media(max-width:1050px){header{flex-wrap:wrap;gap:12px}main{height:auto;grid-template-columns:minmax(150px,.8fr) minmax(300px,2fr)}.answer-pane,.rail{height:min(70vh,720px)}#source-pane{grid-column:1/-1;height:55vh} }
+@media(max-width:600px){header{padding:12px}main{display:block}.rail{height:27vh}.answer-pane{height:auto;min-height:370px}.answer-scroll{min-height:250px}#source-pane{height:57vh}#repo-url{width:min(57vw,300px)}}
+@media(prefers-reduced-motion:reduce){*,*::after,*::before{animation:none!important;transition:none!important}}
 </style>
-<header><h1>CodeLens</h1><label>Repository <select id="repo"></select></label><small id="commit"></small>
+<header>
+  <div class="brand"><span class="mark" aria-hidden="true">⊙</span><h1>CodeLens</h1></div>
+  <div class="workspace-picker"><label for="repo">Repository</label><select id="repo"></select><small id="commit"></small></div>
   <form id="add-repo"><input id="repo-url" type="url" aria-label="GitHub repository URL" placeholder="https://github.com/owner/repo" required><button id="add">Add repository</button></form>
   <small id="index-status" role="status"></small>
 </header>
 <main>
-  <nav aria-label="Repository files"><h2>Repository files</h2><div id="files"></div></nav>
-  <section aria-label="Questions and answers">
-    <h2>Ask the repository</h2>
-    <form id="ask-form"><input id="question" aria-label="Question" placeholder="How does this code work?" maxlength="1500" required><button id="ask">Ask</button></form>
-    <p id="status" role="status"></p><div id="answer"></div>
+  <nav class="rail" aria-label="Repository files">
+    <div class="panel-head"><h2>Files</h2><small id="file-count"></small></div>
+    <input id="file-filter" type="search" aria-label="Filter repository files" placeholder="Filter files…">
+    <div id="files"></div>
+  </nav>
+  <section class="answer-pane" aria-label="Questions and answers">
+    <div class="panel-head"><h2>Repository Q&amp;A</h2></div>
+    <div class="answer-scroll">
+      <div class="intro" id="intro">
+        <span class="eyebrow">Explore a codebase</span>
+        <h2>Read between the lines.</h2>
+        <p>Ask how the repository works, then follow a citation to the code behind the answer.</p>
+        <div class="suggestions"><button type="button">Where does the program start?</button><button type="button">How does it handle errors?</button></div>
+      </div>
+      <p id="status" role="status"></p><div id="answer"></div>
+    </div>
+    <div class="composer"><form id="ask-form"><input id="question" aria-label="Question" placeholder="Ask about this repository…" maxlength="1500" required><button id="ask">Ask <span aria-hidden="true">↗</span></button></form></div>
   </section>
   <section id="source-pane" aria-label="Source">
-    <h2 id="filename">Source</h2><pre id="code">Select a file or a citation.</pre>
+    <div class="panel-head"><h2 id="filename">Source</h2><small id="line-range"></small></div>
+    <div id="source-scroll"><pre class="source-empty" id="code">Select a file or a citation.</pre></div>
   </section>
 </main>
 <script>
 const get = id => document.getElementById(id);
 const repo = get("repo");
 let sourceRequest = 0;
+let repositoryFiles = [];
+let activePath = "";
 async function api(path, options) {
   const response = await fetch(path, options);
   const body = await response.json();
@@ -51,10 +70,21 @@ function endpoint(path, values = {}) {
 async function openSource(path, start, end) {
   const request = ++sourceRequest;
   const sourceRepo = repo.value;
+  const code = get("code");
+  code.classList.add("source-empty");
+  code.textContent = "Loading source…";
+  get("filename").textContent = path;
+  get("line-range").textContent = "";
   try {
     const source = await api(endpoint("/source", {path}));
     if (request !== sourceRequest || repo.value !== sourceRepo) return;
     get("filename").textContent = source.path;
+    get("line-range").textContent = start ? (end === start ? "Line " + start : "Lines " + start + "–" + end) : "";
+    activePath = path;
+    for (const button of get("files").querySelectorAll(".file")) {
+      if (button.dataset.path === path) button.setAttribute("aria-current", "true");
+      else button.removeAttribute("aria-current");
+    }
     const lines = document.createDocumentFragment();
     let firstHit;
     source.text.split("\n").forEach((text, index) => {
@@ -71,9 +101,15 @@ async function openSource(path, start, end) {
       line.append(label, text);
       lines.append(line);
     });
-    get("code").replaceChildren(lines);
-    get("source-pane").scrollTop = 0;
-    firstHit?.scrollIntoView({block: "center"});
+    code.classList.remove("source-empty");
+    code.replaceChildren(lines);
+    const scroller = get("source-scroll");
+    scroller.scrollTop = firstHit ? firstHit.offsetTop - code.offsetTop - scroller.clientHeight / 2 : 0;
+    scroller.scrollLeft = 0;
+    if (firstHit && matchMedia("(max-width: 1050px)").matches) {
+      get("source-pane").scrollIntoView({block: "start", behavior:
+        matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth"});
+    }
   } catch (error) {
     if (request === sourceRequest) get("code").textContent = error.message;
   }
@@ -81,15 +117,32 @@ async function openSource(path, start, end) {
 async function loadRepo() {
   const selected = repo.value;
   ++sourceRequest;
+  repositoryFiles = [];
+  activePath = "";
+  get("file-filter").value = "";
+  get("file-count").textContent = "";
   get("files").replaceChildren();
   get("answer").replaceChildren();
   get("status").textContent = "";
+  get("intro").hidden = false;
   get("commit").textContent = "";
   get("filename").textContent = "Source";
+  get("line-range").textContent = "";
+  get("code").classList.add("source-empty");
   get("code").textContent = "Select a file or a citation.";
   const {commit, files} = await api(endpoint("/files"));
   if (repo.value !== selected) return;
   get("commit").textContent = commit.slice(0, 12);
+  get("commit").title = commit;
+  repositoryFiles = files;
+  renderFiles();
+}
+function renderFiles() {
+  get("files").replaceChildren();
+  const query = get("file-filter").value.trim().toLowerCase();
+  const files = repositoryFiles.filter(path => path.toLowerCase().includes(query));
+  get("file-count").textContent = query ? files.length + "/" + repositoryFiles.length : repositoryFiles.length;
+  if (!files.length) get("files").textContent = "No matching files.";
   const folders = new Map([["", get("files")]]);
   for (const path of files) {
     const parts = path.split("/");
@@ -99,6 +152,7 @@ async function loadRepo() {
       key += "/" + part;
       if (!folders.has(key)) {
         const folder = document.createElement("details");
+        folder.open = Boolean(query) || parts.length === 1;
         const summary = document.createElement("summary");
         summary.textContent = part;
         folder.append(summary);
@@ -109,26 +163,39 @@ async function loadRepo() {
     }
     const button = document.createElement("button");
     button.className = "file";
+    button.dataset.path = path;
+    if (path === activePath) button.setAttribute("aria-current", "true");
     button.textContent = name;
     button.onclick = () => openSource(path);
     parent.append(button);
   }
 }
+get("file-filter").addEventListener("input", renderFiles);
+for (const button of document.querySelectorAll(".suggestions button")) {
+  button.onclick = () => {
+    get("question").value = button.textContent;
+    get("question").focus();
+  };
+}
 get("ask-form").onsubmit = async event => {
   event.preventDefault();
   const question = get("question").value.trim();
   if (!question) return;
+  if (repo.disabled) return;
   repo.disabled = get("ask").disabled = true;
+  get("intro").hidden = true;
   get("answer").replaceChildren();
   get("status").textContent = "Retrieving evidence and generating an answer…";
+  get("status").classList.add("busy");
   try {
     const result = await api("/ask", {
       method: "POST", headers: {"Content-Type": "application/json"},
       body: JSON.stringify({repo: repo.value, question}),
     });
     get("status").textContent = result.claims.length ? "" : result.text;
-    for (const claim of result.claims) {
+    for (const [index, claim] of result.claims.entries()) {
       const article = document.createElement("article");
+      article.style.animationDelay = Math.min(index, 5) * 65 + "ms";
       article.append(claim.text, document.createElement("br"));
       for (const citation of claim.citations) {
         const button = document.createElement("button");
@@ -143,6 +210,7 @@ get("ask-form").onsubmit = async event => {
   } catch (error) {
     get("status").textContent = error.message;
   } finally {
+    get("status").classList.remove("busy");
     repo.disabled = get("ask").disabled = false;
   }
 };
